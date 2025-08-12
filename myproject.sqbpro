@@ -1,0 +1,565 @@
+<?xml version="1.0" encoding="UTF-8"?><sqlb_project><db path="Unox_Database.db" readonly="0" foreign_keys="1" case_sensitive_like="0" temp_store="0" wal_autocheckpoint="1000" synchronous="2"/><attached/><window><main_tabs open="structure browser pragmas query" current="3"/></window><tab_structure><column_width id="0" width="300"/><column_width id="1" width="0"/><column_width id="2" width="100"/><column_width id="3" width="3112"/><column_width id="4" width="0"/><expanded_item id="0" parent="1"/><expanded_item id="1" parent="1"/><expanded_item id="2" parent="1"/><expanded_item id="3" parent="1"/></tab_structure><tab_browse><table title="Booking" custom_title="0" dock_id="5" table="4,7:mainBooking"/><dock_state state="000000ff00000000fd00000001000000020000043c000002b4fc0100000002fc000000000000043c0000000000fffffffa000000000100000003fb000000160064006f0063006b00420072006f00770073006500310100000000ffffffff0000000000000000fb000000160064006f0063006b00420072006f00770073006500320000000000ffffffff0000000000000000fb000000160064006f0063006b00420072006f00770073006500330100000000ffffffff0000000000000000fb000000160064006f0063006b00420072006f007700730065003501000000000000043c0000011800ffffff0000043c0000000000000004000000040000000800000008fc00000000"/><default_encoding codec=""/><browse_table_settings/></tab_browse><tab_sql><sql name="SQL 1">SELECT movie_id, title, rating 
+FROM Movie
+WHERE status=&quot;Now Showing&quot; ;
+
+SELECT reviewer_name, review_date, content
+FROM Review
+WHERE movie_id= 2 ;
+
+SELECT user_id, name 
+FROM user
+WHERE email IS NULL OR email = '';
+
+SELECT fi.item_id, fi.name, fs.rate
+FROM FoodItem fi
+JOIN FoodItemSize fs ON fi.item_id = fs.item_id;
+
+SELECT u.user_id, u.name, COUNT(b.booking_id) AS total_bookings
+FROM User u
+JOIN Booking b ON u.user_id = b.user_id
+GROUP BY u.user_id, u.name
+ORDER BY total_bookings DESC;
+
+
+SELECT m.title, SUM(b.total_cost) AS total_revenue
+FROM Movie m
+JOIN Show s ON m.movie_id = s.movie_id
+JOIN Booking b ON s.show_id = b.show_id
+GROUP BY m.title;
+
+SELECT m.title, SUM(p.transaction_amount) AS total_revenue
+FROM Payment p
+JOIN Show s ON b.show_id = s.show_id
+JOIN Booking b ON p.booking_id = b.booking_id
+JOIN Movie m ON s.movie_id = m.movie_id
+GROUP BY m.title;
+
+
+SELECT u.user_id, u.name,
+(COALESCE(SUM(b.total_cost), 0) + COALESCE(SUM(f.total_cost), 0)) AS total_spending,
+CASE
+WHEN (COALESCE(SUM(b.total_cost), 0) + COALESCE(SUM(f.total_cost), 0)) &gt; 10000 THEN 'High'
+WHEN (COALESCE(SUM(b.total_cost), 0) + COALESCE(SUM(f.total_cost), 0)) BETWEEN 5000 AND 10000
+THEN 'Medium'
+ELSE 'Low'
+END AS spending_category
+FROM User u
+LEFT JOIN Booking b ON u.user_id = b.user_id
+LEFT JOIN FoodOrder f ON u.user_id = f.booking_id
+GROUP BY u.user_id, u.name
+ORDER BY total_spending DESC;
+
+SELECT SUM(total_cost) AS total_revenue
+FROM Booking;
+
+SELECT booking_id, user_id, booking_datetime
+FROM Booking
+ORDER BY booking_datetime DESC
+LIMIT 5;
+
+SELECT AVG(rating) AS average_rating
+FROM Review;
+
+SELECT m.movie_id, m.title, COUNT(b.booking_id) AS total_bookings
+FROM Booking b
+JOIN Show s ON b.show_id = s.show_id
+JOIN Movie m ON s.movie_id = m.movie_id
+GROUP BY m.movie_id, m.title
+ORDER BY total_bookings DESC
+LIMIT 1;
+
+SELECT strftime('%d %m %Y','now');
+
+</sql><sql name="WEEK 3">M1
+SELECT 
+    s.seat_id,
+    s.seat_number,
+    sc.name AS screen_name
+FROM 
+    seat s
+JOIN 
+    screen sc ON s.screen_id = sc.screen_id
+WHERE 
+    s.screen_id = '1';
+
+
+M2
+SELECT m.movie_id, m.title, COUNT(r.review_id) AS review_count
+FROM Movie m
+LEFT JOIN Review r ON m.movie_id = r.movie_id
+GROUP BY m.movie_id, m.title
+ORDER BY review_count DESC;
+
+M3
+SELECT
+    show.show_id,
+    movie.title AS movie_title,
+    screen.name AS screen_name,
+    show.show_datetime
+FROM
+    show
+JOIN
+    movie ON show.movie_id = movie.movie_id
+JOIN
+    screen ON show.screen_id = screen.screen_id
+WHERE
+    show.show_datetime &gt; datetime('now')
+ORDER BY
+    show.show_datetime ASC;
+
+
+
+M4 
+SELECT f.item_id, f.name, MAX(fs.rate) AS rate
+FROM FoodItem f
+JOIN FoodItemSize fs ON f.item_id = fs.item_id
+GROUP BY f.item_id, f.name
+ORDER BY rate DESC;
+
+M5
+SELECT genre, COUNT(*) AS movie_count
+FROM Movie
+GROUP BY genre
+ORDER BY movie_count DESC;
+
+
+M6
+SELECT 
+    s.show_id, 
+    s.show_datetime, 
+    COUNT(t.ticket_id) AS total_tickets_sold
+FROM Show s
+JOIN Ticket t ON s.show_id = t.show_seat_id
+GROUP BY s.show_id, s.show_datetime
+ORDER BY total_tickets_sold DESC;
+
+M7
+SELECT 
+    u.user_id,
+    u.name,
+    SUM(CAST(b.total_cost AS REAL)) AS total_spent
+FROM 
+    user u
+JOIN 
+    booking b ON u.user_id = b.user_id
+GROUP BY 
+    u.user_id, u.name
+ORDER BY 
+    total_spent DESC;
+
+
+M8
+SELECT s.show_datetime, COUNT(b.booking_id) AS total_bookings
+FROM Show s
+JOIN Booking b ON s.show_id = b.show_id
+GROUP BY s.show_datetime
+ORDER BY total_bookings DESC;
+
+M9
+SELECT 
+    u.user_id,
+    u.name,
+    SUM(CAST(b.total_cost AS REAL)) AS total_spent
+FROM 
+    user u
+JOIN 
+    booking b ON u.user_id = b.user_id
+GROUP BY 
+    u.user_id, u.name
+ORDER BY 
+    total_spent DESC;
+	
+M10
+SELECT 
+    u.user_id,
+    u.name,
+    SUM(CAST(b.total_cost AS REAL)) AS total_spent
+FROM 
+    user u
+JOIN 
+    booking b ON u.user_id = b.user_id
+GROUP BY 
+    u.user_id, u.name
+ORDER BY 
+    total_spent DESC;
+	
+M11
+SELECT 
+    u.user_id,
+    u.name,
+    m.current_points
+FROM 
+    membership m
+JOIN 
+    user u ON m.user_id = u.user_id
+WHERE 
+    CAST(m.current_points AS INTEGER) &gt; 800;
+
+
+C1
+SELECT 
+    u.user_id,
+    u.name,
+    m.current_points
+FROM 
+    membership m
+JOIN 
+    user u ON m.user_id = u.user_id
+WHERE 
+    CAST(m.current_points AS INTEGER) &gt; 800;
+	
+C2
+SELECT 
+    m.movie_id,
+    m.title,
+    sh.show_datetime,
+    SUM(b.total_cost) AS total_revenue
+FROM 
+    movie m
+JOIN 
+    show sh ON m.movie_id = sh.movie_id
+LEFT JOIN 
+    booking b ON sh.show_id = b.show_id
+GROUP BY 
+    m.movie_id, m.title, sh.show_datetime
+ORDER BY 
+    m.title, sh.show_datetime;
+
+C3
+SELECT
+    user.user_id,
+    user.name,
+    COUNT(booking.booking_id) AS total_bookings
+FROM
+    user
+JOIN
+    booking ON user.user_id = booking.user_id
+GROUP BY
+    user.user_id, user.name
+ORDER BY
+    total_bookings DESC
+LIMIT 5;
+
+	
+C4
+SELECT f.name AS food_item,
+       SUM(foi.quantity) AS total_quantity_sold,
+       SUM(foi.quantity * foi.price_at_time) AS total_revenue
+FROM foodorderitem foi
+JOIN fooditem f ON foi.item_id = f.item_id
+GROUP BY f.name
+ORDER BY total_revenue DESC;
+
+	
+C5
+SELECT
+    u.user_id,
+    u.name,
+    COALESCE(SUM(pt.points_earned), 0) AS total_points_earned
+FROM user u
+LEFT JOIN pointstransaction pt ON u.user_id = pt.user_id
+WHERE pt.transaction_datetime &gt;= DATE('now', 'start of month', '-1 month')
+  AND pt.transaction_datetime &lt; DATE('now', 'start of month')
+GROUP BY u.user_id, u.name
+ORDER BY total_points_earned DESC;
+
+	
+
+Business Insights
+M1
+SELECT
+    u.*
+FROM
+    user u
+LEFT JOIN
+    booking b
+ON
+    u.user_id = b.user_id
+WHERE
+    b.booking_id IS NULL
+ORDER BY
+    u.user_id;
+
+M2
+SELECT
+    u.user_id, u.name, m.current_points
+FROM
+    user u
+INNER JOIN
+    membership m ON u.user_id = m.user_id
+ORDER BY
+    m.current_points DESC;
+	
+M3
+SELECT
+    fooditem.item_id,
+    fooditem.name AS item_name,
+    fooditemsize.size_name,
+    fooditemsize.rate
+FROM
+    fooditem
+JOIN
+    fooditemsize ON fooditem.item_id = fooditemsize.item_id
+ORDER BY
+    fooditem.item_id, fooditemsize.rate DESC;
+
+
+M4
+SELECT
+    u.user_id,
+    u.name,
+    COALESCE(SUM(foi.price_at_time * foi.quantity), 0) AS total_spent_on_food
+FROM user u
+JOIN booking b ON u.user_id = b.user_id
+JOIN foodorder fo ON b.booking_id = fo.booking_id
+JOIN foodorderitem foi ON fo.order_id = foi.order_id
+GROUP BY u.user_id, u.name
+ORDER BY total_spent_on_food DESC;
+
+
+M5
+SELECT 
+    u.user_id,
+    u.name,
+    DATE(b.booking_datetime) AS booking_date,
+    COUNT(b.booking_id) AS bookings_count
+FROM 
+    booking b
+JOIN 
+    user u ON b.user_id = u.user_id
+GROUP BY 
+    u.user_id, booking_date
+HAVING 
+    COUNT(b.booking_id) &gt; 1
+ORDER BY 
+    bookings_count DESC, booking_date;
+	
+M6
+SELECT 
+    strftime('%H', booking_datetime) AS booking_hour,
+    COUNT(booking_id) AS total_bookings
+FROM 
+    booking
+GROUP BY 
+    booking_hour
+ORDER BY 
+    total_bookings DESC;
+	
+C1
+SELECT 
+    DATE(u.registration_date) AS registration_date, 
+    COUNT(u.user_id) AS new_users
+FROM User u
+GROUP BY registration_date
+ORDER BY registration_date;
+
+
+
+C2
+SELECT 
+    u.user_id,
+    u.name,
+    SUM(CAST(foi.price_at_time AS REAL) * CAST(foi.quantity AS INTEGER)) AS total_food_spent
+FROM 
+    foodorderitem foi
+JOIN 
+    foodorder fo ON foi.order_id = fo.order_id
+JOIN 
+    booking b ON fo.booking_id = b.booking_id
+JOIN 
+    user u ON b.user_id = u.user_id
+GROUP BY 
+    u.user_id, u.name
+ORDER BY
+total_food_spent DESC;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</sql><sql name="WEEK4 H1">SELECT title, rating 
+FROM Movie;
+
+SELECT name, email 
+FROM User;
+
+SELECT name FROM PaymentGateway;
+
+SELECT COUNT(*) AS total_screens FROM Screen;
+
+SELECT title, rating 
+FROM Movie 
+WHERE rating &gt; 8.0;
+
+SELECT seat_id FROM Seat;
+
+SELECT s.show_datetime
+FROM Show s
+JOIN Movie m ON s.movie_id = m.movie_id
+WHERE m.title = 'Avatar';  
+
+SELECT COUNT(*) AS total_seats
+FROM Seat
+WHERE screen_id = 1;
+
+SELECT title, genre
+FROM Movie;
+
+SELECT mc.person_name, mc.role 
+FROM MovieCast mc
+JOIN Movie m ON mc.movie_id = m.movie_id
+WHERE m.movie_id = 1;
+
+SELECT name AS screen_name, capacity 
+FROM Screen;
+
+SELECT user_id, COUNT(*) AS total_bookings
+FROM Booking
+WHERE user_id = 1
+GROUP BY user_id;
+
+SELECT order_id, booking_id, screen_id, seat_id, order_datetime, total_cost, delivery_method
+FROM FoodOrder
+WHERE booking_id = 12;
+
+SELECT order_id, COUNT(*) AS total_items
+FROM FoodOrder
+WHERE order_id = 2
+GROUP BY order_id;
+
+SELECT DISTINCT U.name
+FROM User U
+JOIN FoodOrder FO ON U.user_id = FO.booking_id
+JOIN FoodOrderItem FOI ON FO.order_id = FOI.order_id
+WHERE FOI.item_id = 1;
+
+SELECT u.name
+FROM User u
+JOIN PointsTransaction pt ON u.user_id = pt.user_id
+GROUP BY u.user_id, u.name
+HAVING SUM(pt.points_earned) &gt; 500;
+
+SELECT fi.name, foi.quantity, foi.price_at_time
+FROM FoodItem fi
+JOIN FoodOrderItem foi ON fi.item_id = foi.item_id
+ORDER BY foi.price_at_time DESC;
+
+SELECT m.title, COUNT(r.movie_id) AS review_count
+FROM Review r
+JOIN Movie m ON r.movie_id = m.movie_id
+GROUP BY m.title
+ORDER BY review_count DESC
+LIMIT 1;
+
+SELECT genre, COUNT(movie_id) AS movie_count
+FROM Movie
+GROUP BY genre
+ORDER BY movie_count DESC
+LIMIT 1;
+
+SELECT title, rating
+FROM Movie
+WHERE rating BETWEEN 7.5 AND 9
+ORDER BY rating DESC;
+
+SELECT u.name
+FROM User u
+JOIN Membership m ON u.user_id = m.user_id;
+
+SELECT *
+FROM Review
+ORDER BY review_date DESC
+LIMIT 10;
+
+SELECT payment_id, transaction_amount, status
+FROM Payment;
+
+SELECT fi.name, COUNT(foi.item_id) AS order_count
+FROM FoodItem fi
+JOIN FoodOrderItem foi ON fi.item_id = foi.item_id
+GROUP BY fi.name
+ORDER BY order_count DESC
+LIMIT 1;
+
+SELECT s.*
+FROM Show s
+WHERE s.movie_id = 3
+ORDER BY s.show_datetime;
+
+SELECT s.seat_id
+FROM Seat s
+JOIN Screen sc ON s.screen_id = sc.screen_id
+WHERE s.screen_id = 1 AND sc.capacity &gt; 100;
+
+SELECT title
+FROM Movie
+WHERE genre = 'Action'
+ORDER BY title;
+
+SELECT DISTINCT u.name
+FROM User u
+JOIN Booking b ON u.user_id = b.user_id
+JOIN Show s ON b.show_id = s.show_id
+JOIN Movie m ON s.movie_id = m.movie_id
+WHERE m.title = 'Avatar';
+
+SELECT m.title, mc.person_name, mc.role
+FROM Movie m
+JOIN MovieCast mc ON m.movie_id = mc.movie_id;
+
+SELECT u.name, b.booking_id, b.total_cost AS total_food_cost
+FROM User u
+JOIN Booking b ON u.user_id = b.user_id;
+
+SELECT title,
+       CASE
+           WHEN rating &lt; 3.0 THEN 'Low Rating'
+           WHEN rating &lt;= 7.0 THEN 'Medium Rating'
+           ELSE 'High Rating'
+       END AS rating_category
+FROM Movie;
+
+SELECT m.movie_id, m.title, SUM(b.total_cost) AS total_revenue
+FROM Booking b
+JOIN Show sh ON b.show_id = sh.show_id
+JOIN Movie m ON sh.movie_id = m.movie_id
+GROUP BY m.movie_id, m.title
+ORDER BY total_revenue DESC;
+
+SELECT m.movie_id, m.title, COUNT(b.booking_id) AS
+total_bookings, AVG(r.rating) AS avg_rating
+FROM Movie m
+JOIN Show sh ON m.movie_id = sh.movie_id
+JOIN Booking b ON sh.show_id = b.show_id
+JOIN Review r ON m.movie_id = r.movie_id
+GROUP BY m.movie_id, m.title
+ORDER BY total_bookings DESC, avg_rating DESC;
+
+
+
+
+
+
+
+
+
+
+</sql><sql name="SQL 4*">CREATE TABLE SCREEN (screen_id INT PRIMARY KEY AUTO_INCREMENT,
+                     name VARCHAR(50) NOT NULL , 
+                     class_type varchar(10) NOT NULL ,
+                     capacity INT NOT NULL );
+					 
+CREATE TABLE Seat</sql><current_tab id="3"/></tab_sql></sqlb_project>
